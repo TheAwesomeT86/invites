@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invite Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky brand bar over five pages (home, my orders, previews, checkout, confirmation) switched by the URL hash. */
+:root{
+  --bg:#F6F7FB; --surface:#FFFFFF; --fg:#10172E; --muted:#58607A; --line:#DDE1EE;
+  --brand:#00267F; --brand-fg:#FFFFFF; --gold:#FFC726; --gold-fg:#10172E; --ok:#0B6B3A; --err:#B3261E;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1020; --surface:#141B33; --fg:#EEF1FB; --muted:#A5AECC; --line:#2A3358;
+  --brand:#7FA2FF; --brand-fg:#0B1020; --gold:#FFC726; --gold-fg:#10172E; --ok:#5FD08E; --err:#FF8A80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1020; --surface:#141B33; --fg:#EEF1FB; --muted:#A5AECC; --line:#2A3358;
+  --brand:#7FA2FF; --brand-fg:#0B1020; --gold:#FFC726; --gold-fg:#10172E; --ok:#5FD08E; --err:#FF8A80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--brand)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.narrow{max-width:680px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;flex-wrap:wrap}
+.brand{font:700 20px var(--display);letter-spacing:.2px}
+.brand span{color:var(--brand)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--fg);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--bg)}
+nav a.cta{background:var(--brand);color:var(--brand-fg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:var(--brand);color:var(--brand-fg);padding-block:56px}
+.hero .wrap{display:flex;flex-direction:column;gap:18px}
+.hero h1{font-size:clamp(34px,6vw,60px);max-width:16ch}
+.hero p{font-size:19px;max-width:48ch;opacity:.95}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:600 16px var(--body);min-height:48px;padding:0 22px;border-radius:10px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;justify-content:center}
+.btn.gold{background:var(--gold);color:var(--gold-fg)}
+.btn.ghost{border-color:currentColor;color:inherit;background:transparent}
+.btn.solid{background:var(--brand);color:var(--brand-fg)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+section{padding-block:56px}
+.head{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.head h2{font-size:clamp(26px,4vw,38px)}
+.head p{color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card b{font-weight:600}
+.card small{color:var(--muted)}
+.thumb{container-type:inline-size;aspect-ratio:3/4;position:relative;overflow:hidden;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:10px;border:1px solid var(--line)}
+.thumb i{position:absolute;top:-12%;right:-14%;width:46%;aspect-ratio:1;border-radius:50%}
+.thumb .s{position:relative;font-size:10px;font-size:5.4cqw;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.thumb .b{position:relative;font:700 clamp(18px,14cqw,44px)/1 var(--display);margin:4px 0}
+.thumb .m{position:relative;font-size:12px;font-size:7cqw;font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.steps h3{font-size:19px}
+.steps p{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px}
+label{font-weight:600}
+.field{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1 1 220px;min-width:0;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:600 18px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.msg{min-height:1.4em;font-weight:500}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--ok)}
+.backlink{background:none;border:0;padding:0 0 14px;color:var(--brand);font:600 15px var(--body);cursor:pointer;min-height:44px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.opt{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-width:0}
+.opt[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.pv{position:relative;overflow:hidden;border-radius:6px}
+.pv img{display:block;width:100%;height:auto}
+.wm{position:absolute;inset:-30%;display:flex;flex-direction:column;justify-content:space-around;transform:rotate(-28deg);pointer-events:none;opacity:.32;color:#000;font:700 22px var(--display);letter-spacing:.2em;white-space:nowrap;text-shadow:0 0 3px #fff}
+.sum{display:flex;gap:14px;align-items:center}
+.sum .pv{width:84px;flex:none}
+.methods{display:flex;flex-direction:column;gap:10px}
+.method{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer}
+.method input{margin-top:5px;width:20px;height:20px;accent-color:var(--brand)}
+.method small{display:block;color:var(--muted)}
+.method:has(input:checked){border-color:var(--brand)}
+.total{display:flex;justify-content:space-between;gap:10px;font:700 22px var(--display);border-top:1px solid var(--line);padding-top:14px}
+textarea{width:100%;min-height:120px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);resize:vertical}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--surface);color:var(--fg);width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(5,10,30,.6)}
+.dlg{padding:24px;display:flex;flex-direction:column;gap:16px}
+.lock{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding-block:32px;color:var(--muted)}
+footer .wrap{display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <div class="brand">Invite <span>Studio</span></div>
+  <nav aria-label="Main">
+    <a href="#home" id="navHome">Home</a><a class="cta" href="#my-orders" id="navOrders">My Orders</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- PAGE 1: Home -->
+<div id="view-home">
+<div class="hero"><div class="wrap">
+  <h1>Invites and posts for your next event</h1>
+  <p>Birthdays, baby showers, graduations, church and school fundraisers. Designed in Barbados, ready to share on WhatsApp and Instagram.</p>
+  <div class="row">
+    <button class="btn gold" type="button" id="seeEx">See examples</button>
+    <a class="btn ghost" href="#my-orders">I have an order code</a>
+  </div>
+</div></div>
+<section id="templates"><div class="wrap">
+  <div class="head"><h2>Examples</h2><p>A few styles to give you an idea. Every invite is customised with your names, date, colours and photos.</p></div>
+  <div class="grid" id="gallery"></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>How it works</h2></div>
+  <ol class="steps">
+    <li><h3>1. Message us</h3><p>Send the details on Instagram or WhatsApp: who, what, when, where and your colours.</p></li>
+    <li><h3>2. Get your code</h3><p>We send you an order code. Enter it under My Orders to see your previews.</p></li>
+    <li><h3>3. Pay and receive</h3><p>Pick your favourite, choose how to pay, and your finished invite is sent to you once payment is confirmed.</p></li>
+  </ol>
+</div></section>
+</div>
+
+<!-- PAGE 2: My Orders (enter code) -->
+<div id="view-my-orders" hidden><section><div class="wrap narrow">
+  <div class="head"><h2>My Orders</h2><p>Enter the code we sent you on Instagram or WhatsApp to see your previews.</p></div>
+  <form id="codeForm" class="panel" autocomplete="off">
+    <label for="code">Order code</label>
+    <div class="field">
+      <input type="text" id="code" placeholder="e.g. DEMO-1234" maxlength="24" spellcheck="false">
+      <button class="btn solid" type="submit">View my previews</button>
+    </div>
+    <p class="msg" id="codeMsg" role="status"></p>
+  </form>
+</div></section></div>
+
+<!-- PAGE 3: Previews -->
+<div id="view-previews" hidden><section><div class="wrap">
+  <button class="backlink" type="button" data-go="my-orders">&larr; Use a different code</button>
+  <div class="head"><h2 id="orderTitle"></h2><p>Previews are watermarked. Tap the one you like best, then continue to payment.</p></div>
+  <div class="opts" id="opts"></div>
+  <div class="row" style="margin-top:24px"><button class="btn solid" id="toPay" type="button" disabled>Continue to payment</button></div>
+</div></section></div>
+
+<!-- PAGE 4: Checkout -->
+<div id="view-checkout" hidden><section><div class="wrap narrow">
+  <button class="backlink" type="button" data-go="previews">&larr; Back to previews</button>
+  <div class="head"><h2>Payment</h2></div>
+  <div class="panel">
+    <div class="sum" id="sum"></div>
+    <div class="methods" id="methods" role="radiogroup" aria-label="Payment method"></div>
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <p style="color:var(--muted)">Use your order code as the payment reference so we can match it quickly.</p>
+    <div class="row"><button class="btn solid" id="payBtn" type="button" disabled>Choose a payment method</button></div>
+  </div>
+</div></section></div>
+
+<!-- PAGE 5: Confirmation -->
+<div id="view-confirmation" hidden><section><div class="wrap narrow">
+  <div class="head"><h2>Almost done</h2><p>Send this message on WhatsApp or Instagram so we can confirm your payment. Your finished invite is sent to you as soon as it is confirmed.</p></div>
+  <div class="panel">
+    <label for="note">Message to send</label>
+    <textarea id="note" readonly></textarea>
+    <div class="row"><button class="btn solid" id="copy" type="button">Copy message</button></div>
+    <p class="msg" id="copyMsg" role="status"></p>
+  </div>
+</div></section></div>
+</main>
+
+<dialog id="cardDlg" aria-labelledby="cardTitle"><div class="dlg">
+  <h3 id="cardTitle" style="font-size:22px">Pay by card</h3>
+  <p>You will go to our payment provider's own secure page to enter your card details. This site never sees or stores your card number.</p>
+  <p class="lock">Card details are entered only on the provider's page.</p>
+  <p class="msg err" id="cardOff" hidden>Card payments are not switched on yet. Please choose another method.</p>
+  <a class="btn solid" id="cardGo" target="_blank" rel="noopener" href="#">Continue to secure checkout</a>
+  <button class="btn ghost" id="cardDone" type="button" style="color:var(--fg)">I have completed payment</button>
+  <button class="backlink" id="cardClose" type="button">Cancel</button>
+</div></dialog>
+
+<footer><div class="wrap">
+  <p><b style="color:var(--fg)">Contact</b></p>
+  <p>Instagram: [YOUR INSTAGRAM HANDLE] · WhatsApp: [YOUR WHATSAPP NUMBER]</p>
+  <p>Based in Barbados. Prices in BBD.</p>
+</div></footer>
+
+<script>
+/* ---- Edit these blocks to run your shop ---- */
+// 1) Card payments: paste the checkout link from your payment provider here (must start with https://).
+const CARD_LINK="[YOUR PAYMENT PROVIDER CHECKOUT LINK]";
+// 2) Other payment methods shown at checkout. Replace the bracketed details.
+const METHODS=[
+  {id:"card",name:"Card (secure checkout)",detail:"Pay with a debit or credit card on our payment provider's secure page.",card:true},
+  {id:"bank",name:"Bank transfer",detail:"[BANK NAME] · Account [ACCOUNT NUMBER] · Name [ACCOUNT HOLDER]"},
+  {id:"cash",name:"Cash",detail:"Pay in person. Arrange a time and place with us first."}
+];
+// 3) Orders. One entry per code. An option uses either "style" (a sample design) or "img" (a watermarked preview image).
+const ORDERS={
+  "DEMO-1234":{customer:"Demo order",price:20,currency:"BBD",options:[{id:"A",label:"Option A",style:"kids"},{id:"B",label:"Option B",style:"fund"}]}
+};
+// 4) Example designs shown on the home page.
+const STYLES={
+  kids:{name:"Kids birthday",bg:"#FFD84D",fg:"#1B2A49",acc:"#FF5C8A",s:"You're invited to",b:"Kayla's",m:"5th Birthday Party"},
+  adult:{name:"Adult birthday",bg:"#111111",fg:"#F3E9D2",acc:"#D4AF37",s:"Join us to celebrate",b:"30",m:"Marcus's Birthday"},
+  baby:{name:"Baby shower",bg:"#F7F1E8",fg:"#3F5247",acc:"#CFDCCB",s:"Please join us for a",b:"Baby Shower",m:"honoring Shanice"},
+  grad:{name:"Graduation",bg:"#14213D",fg:"#FFFFFF",acc:"#FCA311",s:"Class of 2027",b:"Let's Celebrate",m:"Jordan is graduating"},
+  fund:{name:"Church or fundraiser",bg:"#FFFFFF",fg:"#00267F",acc:"#FFC726",s:"Community Church presents",b:"Family Fun Day",m:"All proceeds to youth ministry"}
+};
+/* ---- End of settings ---- */
+
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function thumb(key){
+  const s=STYLES[key];const d=el("div","thumb");d.style.background=s.bg;d.style.color=s.fg;
+  const c=el("i");c.style.background=s.acc;c.setAttribute("aria-hidden","true");d.append(c,el("div","s",s.s),el("div","b",s.b),el("div","m",s.m));return d;
+}
+function watermark(){const w=el("div","wm");w.setAttribute("aria-hidden","true");for(let i=0;i<7;i++)w.append(el("span",null,"PREVIEW  PREVIEW  PREVIEW"));return w}
+function preview(op){const pv=el("div","pv");if(op.img){const im=new Image();im.src=op.img;im.alt=op.label+" preview";pv.append(im)}else{pv.append(thumb(op.style))}pv.append(watermark());return pv}
+function money(n,cur){return cur+" $"+Number(n).toFixed(2)}
+
+Object.keys(STYLES).forEach(k=>{const c=el("div","card");c.append(thumb(k),el("b",null,STYLES[k].name),el("small",null,"Sample design"));$("gallery").append(c)});
+
+let order=null,chosen=null,method=null;
+
+/* ---- Pages ---- */
+const VIEWS=["home","my-orders","previews","checkout","confirmation"];
+function go(v){if(location.hash==="#"+v)route();else location.hash=v}
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="home";
+  if(!order&&v!=="home")v="my-orders";
+  if(v==="checkout"&&!chosen)v="previews";
+  if(v==="confirmation"&&!method)v="checkout";
+  VIEWS.forEach(x=>{$("view-"+x).hidden=x!==v});
+  $("navHome").setAttribute("aria-current",v==="home"?"page":"false");
+  $("navOrders").setAttribute("aria-current",v!=="home"?"page":"false");
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+$("seeEx").addEventListener("click",()=>$("templates").scrollIntoView({behavior:"smooth"}));
+
+/* ---- Enter code ---- */
+$("codeForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const code=$("code").value.trim().toUpperCase();const msg=$("codeMsg");
+  if(!code){msg.className="msg err";msg.textContent="Enter the code we sent you.";return}
+  const o=Object.prototype.hasOwnProperty.call(ORDERS,code)?ORDERS[code]:null;
+  if(!o){msg.className="msg err";msg.textContent="We could not find that code. Check it and try again, or message us.";return}
+  order=o;order.code=code;chosen=null;method=null;msg.textContent="";
+  $("orderTitle").textContent=o.customer+" · "+code;
+  const box=$("opts");box.replaceChildren();
+  o.options.forEach(op=>{
+    const b=el("button","opt");b.type="button";b.setAttribute("aria-pressed","false");
+    b.append(preview(op),el("b",null,op.label));
+    b.addEventListener("click",()=>{chosen=op;box.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("toPay").disabled=false});
+    box.append(b);
+  });
+  $("toPay").disabled=true;go("previews");
+});
+
+/* ---- Checkout ---- */
+$("toPay").addEventListener("click",()=>{
+  const sum=$("sum");sum.replaceChildren();
+  const info=el("div");info.append(el("b",null,order.customer+" · "+order.code),el("p",null,chosen.label));
+  sum.append(preview(chosen),info);
+  const box=$("methods");box.replaceChildren();method=null;
+  $("payBtn").disabled=true;$("payBtn").textContent="Choose a payment method";
+  METHODS.forEach(m=>{
+    const l=el("label","method");const r=document.createElement("input");r.type="radio";r.name="pay";r.value=m.id;
+    const t=el("span");t.append(el("b",null,m.name),el("small",null,m.detail));
+    r.addEventListener("change",()=>{method=m;$("payBtn").disabled=false;$("payBtn").textContent=m.card?"Pay by card":"I have paid"});
+    l.append(r,t);box.append(l);
+  });
+  $("total").textContent=money(order.price,order.currency);go("checkout");
+});
+
+const dlg=$("cardDlg");
+function openDlg(){const ok=/^https:\/\//.test(CARD_LINK);const g=$("cardGo");
+  if(ok){g.href=CARD_LINK;g.removeAttribute("aria-disabled")}else{g.removeAttribute("href");g.setAttribute("aria-disabled","true")}
+  $("cardOff").hidden=ok;$("cardDone").hidden=!ok;
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
+function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
+$("cardGo").addEventListener("click",e=>{if($("cardGo").getAttribute("aria-disabled")==="true")e.preventDefault()});
+$("cardClose").addEventListener("click",closeDlg);
+$("cardDone").addEventListener("click",()=>{closeDlg();finish()});
+$("payBtn").addEventListener("click",()=>{if(!method)return;if(method.card)openDlg();else finish()});
+
+function finish(){
+  const how=method.card?"by card":"by "+method.name.toLowerCase();
+  $("note").value="Hi! I have paid "+how+" for order "+order.code+".\nChosen design: "+chosen.label+"\nAmount: "+money(order.price,order.currency)+"\nPlease send my finished invite. Thank you!";
+  $("copyMsg").textContent="";go("confirmation");
+}
+$("copy").addEventListener("click",async()=>{
+  const n=$("note"),m=$("copyMsg");
+  try{await navigator.clipboard.writeText(n.value);m.className="msg ok";m.textContent="Copied. Paste it into WhatsApp or Instagram."}
+  catch(_){n.focus();n.select();m.className="msg";m.textContent="Select the message above and copy it."}
+});
+route();
+</script>
+
+</body>
+</html>
